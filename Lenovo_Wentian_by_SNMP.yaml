@@ -1,0 +1,943 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: e960332b3f6c46a1956486d4f3f99fce
+      name: 'Templates/Server hardware'
+  templates:
+    - uuid: c86ffa9c2d67470ca595c78c30d47b84
+      template: 'Lenovo Wentian by SNMP'
+      name: 'Lenovo Wentian by SNMP'
+      description: 'SNMP monitoring for Lenovo Wentian series: physical/logical disk health, CPU/mainboard temperature, fan speed, power, network interfaces, inventory.'
+      vendor:
+        name: jiyao
+        version: '1.0'
+      groups:
+        - name: 'Templates/Server hardware'
+      items:
+        - uuid: ce98551b66b74a24a8d959166c2e3333
+          name: 'Disk summary health status'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.53184.17.2.1.5.0
+          key: lenovo.wentian.disk.summaryHealth
+          delay: 2m
+          history: 7d
+          value_type: CHAR
+          description: 'DISKSummaryStatus: OK / Warning / Critical'
+          tags:
+            - tag: component
+              value: disk
+          triggers:
+            - uuid: 8633e07b80d74d0692640f29a6fe8ac5
+              expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.disk.summaryHealth)="Critical"'
+              name: 'Disk summary health is CRITICAL'
+              priority: HIGH
+            - uuid: 3f9a8c420bcd41eab7802f291af3054a
+              expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.disk.summaryHealth)="Warning"'
+              name: 'Disk summary health is WARNING'
+              priority: WARNING
+        - uuid: 0af107fd100a4908a73975dd30054139
+          name: 'Network interface count'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.2.1.0
+          key: lenovo.wentian.net.ifCount
+          delay: 15m
+          history: 7d
+          trends: 90d
+          tags:
+            - tag: component
+              value: network
+        - uuid: 31cabd7aa9a74cf7a82e85511e639fc8
+          name: 'Total power consumption'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.53184.1.2.1.4.101
+          key: lenovo.wentian.power.total
+          delay: 2m
+          history: 7d
+          value_type: FLOAT
+          trends: 90d
+          units: W
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '([0-9]+\.[0-9]+)'
+                - \1
+          tags:
+            - tag: component
+              value: power
+        - uuid: 2135006404f54555a89aff7f4db43d1d
+          name: 'CPU1 temperature'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.53184.1.2.1.4.4
+          key: lenovo.wentian.temp.cpu1
+          delay: 5m
+          history: 7d
+          value_type: FLOAT
+          trends: 90d
+          units: °C
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '([0-9]+\.[0-9]+)'
+                - \1
+          tags:
+            - tag: component
+              value: cpu
+          triggers:
+            - uuid: 06a1269b37f14831a7a13555c305dcd9
+              expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.temp.cpu1)>{$CPU_TEMP_CRIT}'
+              name: 'CPU1 temperature is above critical threshold'
+              priority: HIGH
+            - uuid: 02f157d206bb4905b46be21bcad45c6e
+              expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.temp.cpu1)>{$CPU_TEMP_WARN}'
+              name: 'CPU1 temperature is above warning threshold'
+              priority: WARNING
+        - uuid: cead8071e5004116822168816a0ef4a4
+          name: 'CPU2 temperature'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.53184.1.2.1.4.5
+          key: lenovo.wentian.temp.cpu2
+          delay: 5m
+          history: 7d
+          value_type: FLOAT
+          trends: 90d
+          units: °C
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '([0-9]+\.[0-9]+)'
+                - \1
+          tags:
+            - tag: component
+              value: cpu
+          triggers:
+            - uuid: d1dca4f6f355461aa8111e9061d4df79
+              expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.temp.cpu2)>{$CPU_TEMP_CRIT}'
+              name: 'CPU2 temperature is above critical threshold'
+              priority: HIGH
+            - uuid: ce9adcc262004e84b40e357f00a56617
+              expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.temp.cpu2)>{$CPU_TEMP_WARN}'
+              name: 'CPU2 temperature is above warning threshold'
+              priority: WARNING
+        - uuid: 6b97dfa726a74a5fb243dcfc8f112f23
+          name: 'Mainboard inlet temperature'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.53184.1.2.1.4.3
+          key: lenovo.wentian.temp.inlet
+          delay: 5m
+          history: 7d
+          value_type: FLOAT
+          trends: 90d
+          units: °C
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '([0-9]+\.[0-9]+)'
+                - \1
+          tags:
+            - tag: component
+              value: mainboard
+          triggers:
+            - uuid: 43050733a8804f6ab100ec17cee8d5fb
+              expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.temp.inlet)>{$BOARD_TEMP_CRIT}'
+              name: 'Mainboard inlet temperature is above critical threshold'
+              priority: HIGH
+            - uuid: 71bf017500d4451e801a05e137e452b9
+              expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.temp.inlet)>{$BOARD_TEMP_WARN}'
+              name: 'Mainboard inlet temperature is above warning threshold'
+              priority: WARNING
+        - uuid: 99308c22ca91403493bc3a670d5677a2
+          name: 'Mainboard outlet temperature'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.53184.1.2.1.4.2
+          key: lenovo.wentian.temp.outlet
+          delay: 5m
+          history: 7d
+          value_type: FLOAT
+          trends: 90d
+          units: °C
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '([0-9]+\.[0-9]+)'
+                - \1
+          tags:
+            - tag: component
+              value: mainboard
+          triggers:
+            - uuid: 129419adf8dd417b99bca83338dfb310
+              expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.temp.outlet)>{$BOARD_TEMP_CRIT}'
+              name: 'Mainboard outlet temperature is above critical threshold'
+              priority: HIGH
+            - uuid: cfe6ba9158844792abb4a7b446742626
+              expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.temp.outlet)>{$BOARD_TEMP_WARN}'
+              name: 'Mainboard outlet temperature is above warning threshold'
+              priority: WARNING
+        - uuid: 7ba3c0789d0648a69a4715901f643d4a
+          name: '设备型号'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.53184.2.2.1.14.0
+          key: lenovo.wentian.vpd.model
+          delay: 1d
+          history: 7d
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: inventory
+        - uuid: 77b577c9745d46ff842a246f3bbe653d
+          name: '设备名称'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.53184.2.2.1.8.0
+          key: lenovo.wentian.vpd.productName
+          delay: 1d
+          history: 7d
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: inventory
+        - uuid: cf7907f4bd0040af95898a316658769a
+          name: '设备序列号'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.53184.2.2.1.9.0
+          key: lenovo.wentian.vpd.serial
+          delay: 1d
+          history: 7d
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: inventory
+        - uuid: f101dd0791534f27a3a349ac41b4147b
+          name: 'System uptime (sysUpTime)'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.3.0
+          key: snmp.sysUpTime
+          delay: 2m
+          history: 7d
+          trends: 90d
+          units: uptime
+          tags:
+            - tag: component
+              value: system
+        - uuid: a95901b2b3c14e47b727d1dfb2d60417
+          name: 'Physical disk table'
+          type: SNMP_AGENT
+          snmp_oid: 'walk[1.3.6.1.4.1.53184.16.2.1.1,1.3.6.1.4.1.53184.16.2.1.7,1.3.6.1.4.1.53184.16.2.1.8,1.3.6.1.4.1.53184.16.2.1.13,1.3.6.1.4.1.53184.16.2.1.14]'
+          key: 'lenovo.wentian.disk.physical.walk'
+          delay: 5m
+          history: 7d
+          trends: 90d
+          value_type: TEXT
+          description: 'SNMP walk of physical disk table (index, model, serial, health, slot)'
+          tags:
+            - tag: component
+              value: raw
+      discovery_rules:
+        - uuid: 9ab5594fddbb47ea88e5b4edb5de34f0
+          name: 'Physical Disk [{#DISK_NAME}]: Status'
+          type: DEPENDENT
+          snmp_oid: 'discovery[{#DISK_INDEX},1.3.6.1.4.1.53184.16.2.1.1]'
+          key: lenovo.wentian.disk.discovery
+          master_item:
+            key: 'lenovo.wentian.disk.physical.walk'
+          delay: 0
+          lifetime: 30d
+          item_prototypes:
+            - uuid: e81f78b5ab0f48cb8b343046311e48ab
+              name: 'Disk {#DISK_INDEX}: Health'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.53184.16.2.1.13.{#DISK_INDEX}'
+              key: 'lenovo.wentian.disk.health[{#DISK_INDEX}]'
+              delay: 2m
+              history: 7d
+              value_type: CHAR
+              tags:
+                - tag: component
+                  value: disk
+              trigger_prototypes:
+                - uuid: 9de38a653d8a4a1d99b6802f95611509
+                  expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.disk.health[{#DISK_INDEX}])<>"{$DISK_OK_STATUS}"'
+                  name: 'Disk {#DISK_INDEX} is not healthy (current: {ITEM.LASTVALUE})'
+                  priority: HIGH
+                  description: 'Physical disk health status is not OK. Disk may be failed or degraded.'
+                  tags:
+                    - tag: scope
+                      value: availability
+
+        - uuid: f66fe9c0124f46a39f0c786cc3d2c0ec
+          name: 'Physical disk [{#DISK_NAME}]: Serial number'
+          type: DEPENDENT
+          key: 'lenovo.wentian.disk.serialnumber[physicalDiskSerialNo.{#SNMPINDEX}]'
+          description: |
+            MIB: IDRAC-MIB-SMIv2
+            The physical disk's unique identification number from the manufacturer.
+          preprocessing:
+            - type: SNMP_WALK_VALUE
+              parameters:
+                - '1.3.6.1.4.1.53184.16.2.1.7.{#SNMPINDEX}'
+                - '0'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 6h
+          master_item:
+            key: lenovo.wentian.disk.physical.walk
+       
+        - uuid: f2ea26fa0e464d24a493b90c095afe85
+          name: 'Fan Speed Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#FAN_IDX},1.3.6.1.4.1.53184.1.2.1.1,{#FAN_NAME},1.3.6.1.4.1.53184.1.2.1.3]'
+          key: lenovo.wentian.fan.discovery
+          delay: 1h
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#FAN_NAME}'
+                value: FAN
+          lifetime: 30d
+          item_prototypes:
+            - uuid: 35f9000ebf684f1a87d8474445e3305f
+              name: 'Fan {#FAN_NAME}: Speed'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.53184.1.2.1.4.{#FAN_IDX}'
+              key: 'lenovo.wentian.fan.speed[{#FAN_IDX}]'
+              delay: 5m
+              history: 7d
+              value_type: FLOAT
+              trends: 90d
+              units: '!Rpm'
+              preprocessing:
+                - type: REGEX
+                  parameters:
+                    - '([0-9]+\.[0-9]+)'
+                    - \1
+              tags:
+                - tag: component
+                  value: fan
+            - uuid: 1510ad6aa7e9480585bc762ffcc0e61f
+              name: 'Fan {#FAN_NAME}: Status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.53184.1.2.1.5.{#FAN_IDX}'
+              key: 'lenovo.wentian.fan.status[{#FAN_IDX}]'
+              delay: 5m
+              history: 7d
+              value_type: CHAR
+              tags:
+                - tag: component
+                  value: fan
+              trigger_prototypes:
+                - uuid: 4dab1b57131b4cd18291fc3b53495f77
+                  expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.fan.status[{#FAN_IDX}])<>"Normal"'
+                  name: 'Fan {#FAN_NAME} status is not Normal (current: {ITEM.LASTVALUE})'
+                  priority: HIGH
+        - uuid: 8c00ed4e208a43a5a4f9b63379feadad
+          name: 'Logical Disk Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#LDISK_INDEX},1.3.6.1.4.1.53184.20.2.1.1]'
+          key: lenovo.wentian.logicaldisk.discovery
+          delay: 1h
+          lifetime: 30d
+          item_prototypes:
+            - uuid: 2efcc5120b744a71a2949a611aa9c26a
+              name: 'Logical Disk {#LDISK_INDEX}: Health Status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.53184.20.2.1.6.{#LDISK_INDEX}'
+              key: 'lenovo.wentian.logicaldisk.status[{#LDISK_INDEX}]'
+              delay: 2m
+              history: 7d
+              value_type: CHAR
+              tags:
+                - tag: component
+                  value: disk
+              trigger_prototypes:
+                - uuid: e42e0c606ceb417c8fda56d792217c01
+                  expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.logicaldisk.status[{#LDISK_INDEX}])<>"{$DISK_OK_STATUS}"'
+                  name: 'Logical Disk {#LDISK_INDEX} is not healthy (current: {ITEM.LASTVALUE})'
+                  priority: HIGH
+        - uuid: aca92b023d20486c96c27eeb4b44eba7
+          name: 'Network Interface Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#IFDESCR},1.3.6.1.2.1.2.2.1.2,{#IFNAME},1.3.6.1.2.1.31.1.1.1.1,{#IFALIAS},1.3.6.1.2.1.31.1.1.1.18]'
+          key: lenovo.wentian.net.if.discovery
+          delay: 1h
+          lifetime: 30d
+          item_prototypes:
+            - uuid: 8526b79a4a404800b912f58373a0a2e1
+              name: 'Interface {#IFDESCR}: Bits received'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.10.{#SNMPINDEX}'
+              key: 'lenovo.wentian.net.if.in[{#SNMPINDEX}]'
+              delay: 2m
+              history: 7d
+              trends: 90d
+              units: bps
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              tags:
+                - tag: component
+                  value: network
+            - uuid: 86e907696d044f81b74fdd82817aaea2
+              name: 'Interface {#IFDESCR}: Bits sent'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.16.{#SNMPINDEX}'
+              key: 'lenovo.wentian.net.if.out[{#SNMPINDEX}]'
+              delay: 2m
+              history: 7d
+              trends: 90d
+              units: bps
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              tags:
+                - tag: component
+                  value: network
+            - uuid: c7db78007d34411e99e4fb87983af84c
+              name: 'Interface {#IFDESCR}: Speed'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.5.{#SNMPINDEX}'
+              key: 'lenovo.wentian.net.if.speed[{#SNMPINDEX}]'
+              delay: 2m
+              history: 7d
+              trends: 90d
+              units: bps
+              tags:
+                - tag: component
+                  value: network
+            - uuid: 4a33b8b7a52e4a8a978fef25a51bb718
+              name: 'Interface {#IFDESCR}: Operational status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}'
+              key: 'lenovo.wentian.net.if.status[{#SNMPINDEX}]'
+              delay: 2m
+              history: 7d
+              trends: 90d
+              description: 'ifOperStatus: 1=up, 2=down, 3=testing, 4=unknown, 5=dormant, 6=notPresent, 7=lowerLayerDown'
+              tags:
+                - tag: component
+                  value: network
+              trigger_prototypes:
+                - uuid: abbf14b22b6b41e0940c753d15599aa8
+                  expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.net.if.status[{#SNMPINDEX}])=2 and last(/Lenovo Wentian by SNMP/lenovo.wentian.net.if.status[{#SNMPINDEX}],#1)<>last(/Lenovo Wentian by SNMP/lenovo.wentian.net.if.status[{#SNMPINDEX}],#2)'
+                  name: 'Interface {#IFDESCR}: Link down'
+                  priority: WARNING
+                  description: 'Interface operational status changed to down(2).'
+                  manual_close: 'YES'
+                  tags:
+                    - tag: scope
+                      value: availability
+        - uuid: cb604f35af4d4c5aaa9c6331af436054
+          name: 'Temperature Sensor Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#TEMP_IDX},1.3.6.1.4.1.53184.1.2.1.1,{#TEMP_NAME},1.3.6.1.4.1.53184.1.2.1.3]'
+          key: lenovo.wentian.temp.discovery
+          delay: 1h
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#TEMP_NAME}'
+                value: Temp
+          lifetime: 30d
+          item_prototypes:
+            - uuid: a208e2c4812b4139a18457d37aeb59d6
+              name: 'Temp {#TEMP_NAME}: Reading'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.53184.1.2.1.4.{#TEMP_IDX}'
+              key: 'lenovo.wentian.temp.reading[{#TEMP_IDX}]'
+              delay: 2m
+              history: 7d
+              value_type: FLOAT
+              trends: 90d
+              units: °C
+              preprocessing:
+                - type: REGEX
+                  parameters:
+                    - '([0-9]+\.[0-9]+)'
+                    - \1
+              tags:
+                - tag: component
+                  value: temperature
+            - uuid: 2fe6851d8aed496393b48ba6871268fd
+              name: 'Temp {#TEMP_NAME}: Status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.53184.1.2.1.5.{#TEMP_IDX}'
+              key: 'lenovo.wentian.temp.status[{#TEMP_IDX}]'
+              delay: 2m
+              history: 7d
+              value_type: CHAR
+              tags:
+                - tag: component
+                  value: temperature
+              trigger_prototypes:
+                - uuid: c955c50b4c804555a3505aa2ef065707
+                  expression: 'last(/Lenovo Wentian by SNMP/lenovo.wentian.temp.status[{#TEMP_IDX}])<>"Normal"'
+                  name: 'Temp {#TEMP_NAME} status is not Normal (current: {ITEM.LASTVALUE})'
+                  priority: HIGH
+                  
+        - uuid: 5acbab3325fa49cf98a3cb9182319a05
+          name: 'PSU Input Voltage Discovery'
+          type: SNMP_AGENT
+          key: 'lenovo.wentian.psu.inputvoltage.discovery'
+          delay: 1h
+          lifetime: 30d
+          snmp_oid: 'discovery[{#PSU_INDEX},1.3.6.1.4.1.53184.10.2.1.1]'
+          item_prototypes:
+            - uuid: 5f039345531041348e870aad3fa3e71e
+              name: 'PSU {#PSU_INDEX}: Input Voltage'
+              type: SNMP_AGENT
+              key: 'lenovo.wentian.psu.inputvoltage[{#PSU_INDEX}]'
+              delay: 15m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: V
+              snmp_oid: '1.3.6.1.4.1.53184.10.2.1.2.{#PSU_INDEX}'
+              description: 'PSU LineInputVoltage (V)'
+              tags:
+                - tag: component
+                  value: power     
+      macros:
+        - macro: '{$BOARD_TEMP_CRIT}'
+          value: '60'
+        - macro: '{$BOARD_TEMP_WARN}'
+          value: '50'
+        - macro: '{$CPU_TEMP_CRIT}'
+          value: '90'
+        - macro: '{$CPU_TEMP_WARN}'
+          value: '80'
+        - macro: '{$DISK_OK_STATUS}'
+          value: OK
+      dashboards:
+        - uuid: 1d4cee0d4eea46f3ad6c540286f893ed
+          name: 'Lenovo Wentian Overview'
+          auto_start: 'YES'
+          pages:
+            - name: Overview
+              display_period: '30'
+              widgets:
+                - type: item
+                  name: 主机型号
+                  width: '12'
+                  height: '1'
+                  hide_header: 'YES'
+                  fields:
+                    - type: STRING
+                      name: bg_color
+                      value: 2196F3
+                    - type: INTEGER
+                      name: decimal_size
+                      value: '60'
+                    - type: STRING
+                      name: desc_color
+                      value: FFFFFF
+                    - type: INTEGER
+                      name: desc_size
+                      value: '40'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Lenovo Wentian by SNMP'
+                        key: lenovo.wentian.vpd.model
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: INTEGER
+                      name: units_bold
+                      value: '0'
+                    - type: INTEGER
+                      name: units_show
+                      value: '0'
+                    - type: STRING
+                      name: value_color
+                      value: FFFFFF
+                - type: honeycomb
+                  name: 磁盘状态
+                  'y': '1'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: items.0
+                      value: 'Disk *: Health Status'
+                    - type: STRING
+                      name: primary_label
+                      value: '{ITEM.NAME}'
+                    - type: STRING
+                      name: reference
+                      value: CQKIZ
+                - type: item
+                  name: 'CPU1 温度'
+                  'y': '6'
+                  width: '12'
+                  hide_header: 'YES'
+                  fields:
+                    - type: STRING
+                      name: bg_color
+                      value: 2196F3
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Lenovo Wentian by SNMP'
+                        key: lenovo.wentian.temp.cpu1
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: value_color
+                      value: FFFFFF
+                    - type: INTEGER
+                      name: value_size
+                      value: '35'
+                - type: honeycomb
+                  name: 网络接口
+                  'y': '8'
+                  width: '24'
+                  height: '4'
+                  fields:
+                    - type: STRING
+                      name: items.0
+                      value: 'Interface * status'
+                    - type: STRING
+                      name: primary_label
+                      value: '{{ITEM.NAME}.regsub("^[^ ]+ ([^:]+):.*$", "\1")}'
+                    - type: STRING
+                      name: reference
+                      value: DUVEV
+                    - type: INTEGER
+                      name: secondary_label_decimal_places
+                      value: '0'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: E65660
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '0.99'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: 3BC97D
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '1.0'
+                - type: item
+                  name: 主机序列号
+                  x: '12'
+                  width: '12'
+                  height: '1'
+                  hide_header: 'YES'
+                  fields:
+                    - type: STRING
+                      name: bg_color
+                      value: 2196F3
+                    - type: INTEGER
+                      name: decimal_size
+                      value: '60'
+                    - type: STRING
+                      name: desc_color
+                      value: FFFFFF
+                    - type: INTEGER
+                      name: desc_size
+                      value: '40'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Lenovo Wentian by SNMP'
+                        key: lenovo.wentian.vpd.serial
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: INTEGER
+                      name: units_bold
+                      value: '0'
+                    - type: INTEGER
+                      name: units_show
+                      value: '0'
+                    - type: STRING
+                      name: value_color
+                      value: FFFFFF
+                - type: item
+                  name: 'CPU2 温度'
+                  x: '12'
+                  'y': '6'
+                  width: '12'
+                  hide_header: 'YES'
+                  fields:
+                    - type: STRING
+                      name: bg_color
+                      value: 2196F3
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Lenovo Wentian by SNMP'
+                        key: lenovo.wentian.temp.cpu2
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: value_color
+                      value: FFFFFF
+                    - type: INTEGER
+                      name: value_size
+                      value: '35'
+                - type: item
+                  name: 主机名称
+                  x: '24'
+                  width: '12'
+                  height: '1'
+                  hide_header: 'YES'
+                  fields:
+                    - type: STRING
+                      name: bg_color
+                      value: 2196F3
+                    - type: INTEGER
+                      name: decimal_size
+                      value: '60'
+                    - type: STRING
+                      name: desc_color
+                      value: FFFFFF
+                    - type: INTEGER
+                      name: desc_size
+                      value: '40'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Lenovo Wentian by SNMP'
+                        key: lenovo.wentian.vpd.productName
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: INTEGER
+                      name: units_bold
+                      value: '0'
+                    - type: INTEGER
+                      name: units_show
+                      value: '0'
+                    - type: STRING
+                      name: value_color
+                      value: FFFFFF
+                - type: honeycomb
+                  name: 风扇转速
+                  x: '24'
+                  'y': '1'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: items.0
+                      value: 'Fan *Speed_F: Speed'
+                    - type: STRING
+                      name: primary_label
+                      value: '风扇：{{ITEM.NAME}.regsub("^[^ ]+ (.*?)_.*$", "\1")}'
+                    - type: STRING
+                      name: reference
+                      value: YROAT
+                    - type: INTEGER
+                      name: secondary_label_decimal_places
+                      value: '0'
+                - type: item
+                  name: 进风口温度
+                  x: '24'
+                  'y': '6'
+                  width: '12'
+                  hide_header: 'YES'
+                  fields:
+                    - type: STRING
+                      name: bg_color
+                      value: 2196F3
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Lenovo Wentian by SNMP'
+                        key: lenovo.wentian.temp.inlet
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: value_color
+                      value: FFFFFF
+                    - type: INTEGER
+                      name: value_size
+                      value: '35'
+                - type: honeycomb
+                  name: 电源电压
+                  x: '24'
+                  'y': '8'
+                  width: '24'
+                  height: '4'
+                  fields:
+                    - type: STRING
+                      name: items.0
+                      value: 'PSU *: Input Voltage'
+                    - type: STRING
+                      name: primary_label
+                      value: '{ITEM.NAME}'
+                    - type: STRING
+                      name: reference
+                      value: ATCNT
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: E65660
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '0'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: 3BC97D
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '180'
+                    - type: STRING
+                      name: thresholds.2.color
+                      value: FFBF00
+                    - type: STRING
+                      name: thresholds.2.threshold
+                      value: '2440'
+                - type: item
+                  name: 总功率
+                  x: '36'
+                  width: '12'
+                  height: '1'
+                  hide_header: 'YES'
+                  fields:
+                    - type: STRING
+                      name: bg_color
+                      value: 2196F3
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '1'
+                    - type: INTEGER
+                      name: decimal_size
+                      value: '60'
+                    - type: INTEGER
+                      name: desc_size
+                      value: '40'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Lenovo Wentian by SNMP'
+                        key: lenovo.wentian.power.total
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: value_color
+                      value: FFFFFF
+                - type: item
+                  name: 出风口温度
+                  x: '36'
+                  'y': '6'
+                  width: '12'
+                  hide_header: 'YES'
+                  fields:
+                    - type: STRING
+                      name: bg_color
+                      value: 2196F3
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Lenovo Wentian by SNMP'
+                        key: lenovo.wentian.temp.outlet
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: value_color
+                      value: FFFFFF
+                    - type: INTEGER
+                      name: value_size
+                      value: '35'
+                - type: problems
+                  name: 当前问题
+                  x: '48'
+                  width: '17'
+                  height: '8'
+                  hide_header: 'YES'
+                  fields:
+                    - type: INTEGER
+                      name: show
+                      value: '3'
+  graphs:
+    - uuid: 98db774f316a4663ba7fd660cb71f300
+      name: 'Wentian CPU & Mainboard Temperature'
+      graph_items:
+        - color: FF0000
+          item:
+            host: 'Lenovo Wentian by SNMP'
+            key: lenovo.wentian.temp.cpu1
+        - sortorder: '1'
+          color: CC0000
+          item:
+            host: 'Lenovo Wentian by SNMP'
+            key: lenovo.wentian.temp.cpu2
+        - sortorder: '2'
+          color: 00A0B0
+          item:
+            host: 'Lenovo Wentian by SNMP'
+            key: lenovo.wentian.temp.inlet
+        - sortorder: '3'
+          color: 2774A4
+          item:
+            host: 'Lenovo Wentian by SNMP'
+            key: lenovo.wentian.temp.outlet
+    - uuid: 7c4397654584469db08913f7e2b9d775
+      name: 'Wentian Overview: Uptime'
+      graph_items:
+        - color: 2774A4
+          item:
+            host: 'Lenovo Wentian by SNMP'
+            key: snmp.sysUpTime
+    - uuid: 74fe4df1135c472992691a3d4372b760
+      name: 'Wentian Power Consumption'
+      graph_items:
+        - color: 1A7C11
+          item:
+            host: 'Lenovo Wentian by SNMP'
+            key: lenovo.wentian.power.total
